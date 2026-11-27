@@ -15,10 +15,10 @@ Autor: Luís Miguel Carvalho da Rocha
 
 # 🟢 [FP] - FLUXO PRINCIPAL
 # ---------------------------------------------------------------
-# 1. O sistema executa a rotina diária de verificação de vencimentos.
+# 1. O sistema executa a varredura diária de verificação de vencimentos.
 # 2. O sistema identifica as parcelas com status "Aberta" cujo vencimento já passou e não possuem pagamento.
-# 3. O sistema atualiza o status dessas parcelas automaticamente para "Atrasada". [RN1]
-# 4. O sistema reavalia as parcelas da conta e atualiza o status da conta correspondente para "Atrasada". [RN2]
+# 3. O sistema atualiza o status dessa parcela automaticamente para "Atrasada". [RN1]
+# 4. O sistema atualiza o status da conta correspondente para "Atrasada". [RN2]
 
 
 # 🟣 REGRAS DE NEGÓCIO

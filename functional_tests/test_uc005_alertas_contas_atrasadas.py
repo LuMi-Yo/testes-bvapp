@@ -34,7 +34,7 @@ Autor: Luís Miguel Carvalho da Rocha
 # [FA2] - VENCIMENTO CAI EM DIA NÃO ÚTIL (FIM DE SEMANA/FERIADO)
 # 1. No passo 4 do [FP], se a parcela estiver próxima ao vencimento e a data cair em um dia não útil (sábado, domingo ou feriado):
 # 2. O sistema exibe o pop-up com fundo amarelo padrão.
-# 3. O sistema adiciona um destaque visual e textual obrigatório ao alerta informando essa condição (ex: "Atenção: O vencimento cai em um fim de semana ou feriado"). [RN4]
+# 3. O sistema adiciona um destaque visual e textual obrigatório ao alerta informando essa condição. [RN4]
 
 # [FA3] - CESSAÇÃO DO ALERTA (PARCELA PAGA OU CANCELADA)
 # 1. O ator possuía uma conta que estava gerando alertas na página inicial (a vencer ou atrasada).
@@ -55,7 +55,7 @@ Autor: Luís Miguel Carvalho da Rocha
 # O alerta deve ser um pop-up amarelo no canto superior direito. A mensagem padrão para proximidade é: "Sócio(a) [NOME], faltam [N] dias para o vencimento da conta [IDENTIFICAÇÃO]". Todo alerta deve exibir a identificação da conta, nome, valor original e data de vencimento.
 
 # [RN4] TRATAMENTO DE DIAS NÃO ÚTEIS:
-# A contagem de proximidade considera dias corridos. Se o vencimento exato cair em dia não útil, o alerta deve destacar essa condição na tela.
+# A contagem de proximidade considera dias corridos. Se o vencimento exato cair em dia não útil, o alerta deve destacar essa condição na tela. Exibindo uma mensagem semelhante a: "Atenção: O vencimento cai em um fim de semana ou feriado".
 
 # [RN5] SINALIZAÇÃO DE ATRASO:
 # Parcelas vencidas e não pagas passam a ser sinalizadas automaticamente como "Atrasadas" (RF05011) pela rotina diária e geram alerta de atraso ao acessar a home (para o respectivo cooperado ou tesoureiro).

@@ -8,6 +8,7 @@ Requisito Base:
 
 Ator:
 - Tesoureiro
+- Sistema
 
 Responsável:
 - Luís Miguel Carvalho da Rocha
@@ -16,13 +17,15 @@ Responsável:
 
 # 🟢 [FP] - FLUXO PRINCIPAL
 # ---------------------------------------------------------------
-# 1. O tesoureiro acessa a edição de uma conta a pagar ou cobrança que já possui parcelas "Atrasadas" e parcelas "Pagas".
+# 1. O tesoureiro acessa a edição de uma conta a pagar ou cobrança que tenha parcelas "Atrasadas" e possa possuir parcelas "Pagas".
 # 2. O tesoureiro insere uma nova taxa de juros válida (ex: alterando de 2% para 4%), confirma o tipo de juros (simples ou composto) e clica em "Salvar".
-# 3. O sistema valida que a taxa está dentro dos limites permitidos. [RN1]
-# 4. O sistema recalcula o "Valor Atualizado" das parcelas "Atrasadas", aplicando a nova configuração de juros. [RN2]
-# 5. O sistema mantém congelado o "Valor Atualizado" das parcelas "Pagas", ignorando a nova taxa para elas. [RN2]
-# 6. O sistema preserva o "Valor Original" inalterado para todas as parcelas (atrasadas e pagas). [RN3]
-# 7. O sistema salva as alterações, exibe mensagem de sucesso e atualiza as listagens e detalhes.
+# 3. O sistema exibe uma tela de confirmação detalhando a alteração da taxa de juros, o tipo de juros e a mensagem "Deseja confirmar a alteração?".
+# 4. O tesoureiro confirma a ação.
+# 5. O sistema valida que a taxa está dentro dos limites permitidos. [RN1]
+# 6. O sistema recalcula o "Valor Atualizado" das parcelas "Atrasadas", aplicando a nova configuração de juros. [RN2]
+# 7. O sistema mantém congelado o "Valor Atualizado" das parcelas "Pagas", ignorando a nova taxa para elas. [RN2]
+# 8. O sistema preserva o "Valor Original" inalterado para todas as parcelas (atrasadas e pagas). [RN3]
+# 9. O sistema salva as alterações, exibe mensagem de sucesso e atualiza as listagens e detalhes.
 
 
 # 🟡 FLUXOS ALTERNATIVOS
@@ -38,6 +41,10 @@ Responsável:
 # 2. O sistema bloqueia a ação de salvamento.
 # 3. O sistema exibe a mensagem de erro: "A taxa de juros deve ser inferior a 100%". [RN1]
 # 4. O processo é interrompido aguardando correção.
+
+# [FA3] - Cancelar Alteração de Taxa de Juros
+# 1. No passo 2 do [FP], o tesoureiro decide cancelar a alteração e clica no botão "Cancelar".
+# 2. O sistema interrompe a operação e retorna à tela anterior sem salvar as alterações
 
 
 # 🟣 REGRAS DE NEGÓCIO
