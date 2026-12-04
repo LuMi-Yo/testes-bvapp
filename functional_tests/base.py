@@ -8,6 +8,8 @@ from faker import Faker
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
 
+from selenium.webdriver.common.by import By
+
 fake = Faker("pt_BR")
 Faker.seed(1234)  # mesma sequência a cada execução: falhas são reproduzíveis
 
@@ -38,3 +40,7 @@ class BaseFunctionalTest(LiveServerTestCase):
     def seed(self, contas):
         """Grava o cenário inicial no JSON (o 'Dado que' do teste)."""
         self.arquivo.write_text(json.dumps(contas), encoding="utf-8")
+        
+    def texto(self, element_id):
+        """Texto do elemento com esse id (atalho para os asserts)."""
+        return self.browser.find_element(By.ID, element_id).text

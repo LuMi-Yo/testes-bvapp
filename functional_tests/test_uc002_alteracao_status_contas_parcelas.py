@@ -1,4 +1,4 @@
-'''
+"""
 UC002 - Alteração Manual de Status de Parcelas e Contas
 
 Objetivo: Permitir que o tesoureiro realize baixas (pagamentos) ou cancelamentos de parcelas de forma manual, garantindo as regras de bloqueio e irreversibilidade.
@@ -11,64 +11,60 @@ Ator:
 - Sistema
 
 Autor: Luís Miguel Carvalho da Rocha
-'''
+"""
+
 from selenium.webdriver.common.by import By
 
 from .base import BaseFunctionalTest, fake
 from .factories import conta_com_parcelas
 
+
 # 🟢 [FP] - FLUXO PRINCIPAL
 # ---------------------------------------------------------------
 class UC002AlteracaoStatusTest(BaseFunctionalTest):
-    
+
     def test_fp_tesoureiro_paga_parcela_e_conta_vira_parcial(self):
-        
-        futuras = [fake.date_between(start_date="+1d", end_date="+365d")
-                    for _ in range(2)]
+
+        futuras = [
+            fake.date_between(start_date="+1d", end_date="+365d") for _ in range(2)
+        ]
         conta = conta_com_parcelas(futuras)
         self.seed([conta])
         cid = conta["id"]
-    
-# 1. O tesoureiro acessa o sistema e seleciona uma conta.
+
+        # 1. O tesoureiro acessa o sistema e seleciona uma conta.
 
         self.browser.get(f"{self.live_server_url}/contas/")
-    
-# 2. O tesoureiro solicita a alteração do status de uma parcela para "Paga" ou "Cancelada".
+
+        # 2. O tesoureiro solicita a alteração do status de uma parcela para "Paga" ou "Cancelada".
 
         self.browser.find_element(By.ID, f"btn-pagar-{cid}-1").click()
-    
-# 3. O sistema exibe uma tela de confirmação, detalhando a parcela selecionada, o status atual e o novo status a ser atribuído com a mensagem "Deseja confirmar a alteração?".
 
-        atual = self.browser.find_element(By.ID, "confirm-status-atual").text
-        self.assertEqual(atual, "Aberta")
-        novo = self.browser.find_element(By.ID, "confirm-novo-status").text
-        self.assertEqual(novo, "Paga")
-        pergunta = self.browser.find_element(By.ID, "confirm-mensagem").text
-        self.assertEqual(pergunta, "Deseja confirmar a alteração?")
-    
-# 4. O tesoureiro confirma a ação.
+        # 3. O sistema exibe uma tela de confirmação, detalhando a parcela selecionada, o status atual e o novo status a ser atribuído com a mensagem "Deseja confirmar a alteração?".
+
+        self.assertEqual(self.texto("confirm-status-atual"), "Aberta")
+        self.assertEqual(self.texto("confirm-novo-status"), "Paga")
+        self.assertEqual(
+            self.texto("confirm-mensagem"), "Deseja confirmar a alteração?"
+        )
+
+        # 4. O tesoureiro confirma a ação.
 
         self.browser.find_element(By.ID, "btn-confirmar").click()
 
-# 5. O sistema valida se a conta/parcela não se encontra previamente cancelada. [RN4]
+        # 5. O sistema valida se a conta/parcela não se encontra previamente cancelada. [RN4]
 
-        p1 = self.browser.find_element(By.ID, f"parcela-{cid}-1-status").text
-        self.assertEqual(p1, "Paga")
-        p2 = self.browser.find_element(By.ID, f"parcela-{cid}-2-status").text
-        self.assertEqual(p2, "Aberta")
-
-# 6. O sistema valida se não é uma tentativa de reverter uma parcela "Paga". [RN5]
-# 7. O sistema atualiza o status da parcela conforme a ação do tesoureiro. [RN1]
-# 8. O sistema avalia o status das demais parcelas e deriva automaticamente o novo status da Conta. [RN2]
-
-        status_conta = self.browser.find_element(By.ID, f"conta-{cid}-status").text
-        self.assertEqual(status_conta, "Parcial")
+        # 6. O sistema valida se não é uma tentativa de reverter uma parcela "Paga". [RN5]
+        # 7. O sistema atualiza o status da parcela conforme a ação do tesoureiro. [RN1]
+        # 8. O sistema avalia o status das demais parcelas e deriva automaticamente o novo status da Conta. [RN2]
         
-# 9. O sistema exibe mensagem de sucesso e conclui a operação.
+        self.assertEqual(self.texto(f"parcela-{cid}-1-status"), "Paga")
+        self.assertEqual(self.texto(f"parcela-{cid}-2-status"), "Aberta")
+        self.assertEqual(self.texto(f"conta-{cid}-status"), "Parcial")
+        
+        # 9. O sistema exibe mensagem de sucesso e conclui a operação.
 
-        popup = self.browser.find_element(By.ID, "popup-mensagem").text
-        self.assertIn("sucesso", popup)
-
+        self.assertIn("sucesso", self.texto("popup-mensagem"))
 
 # 🟡 FLUXOS ALTERNATIVOS
 # ---------------------------------------------------------------
@@ -91,7 +87,7 @@ class UC002AlteracaoStatusTest(BaseFunctionalTest):
 # 🟣 REGRAS DE NEGÓCIO
 # ---------------------------------------------------------------
 # [RN1] - STATUS DE PARCELAS (ATRIBUIÇÃO MANUAL):
-# Os status "Paga" e "Cancelada" são de atribuição exclusiva pelo tesoureiro (ou validação sistêmica de recebimento). 
+# Os status "Paga" e "Cancelada" são de atribuição exclusiva pelo tesoureiro (ou validação sistêmica de recebimento).
 
 # [RN2] - STATUS DE CONTAS (DERIVADO):
 # O status da conta deriva do status de suas parcelas:
