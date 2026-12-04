@@ -17,6 +17,10 @@
     {% csrf_token %}
     <button id="btn-executar-varredura" type="submit">Executar varredura diária</button>
   </form>
+  <form method="post" action="{% url 'painel:rotina_juros' %}">
+    {% csrf_token %}
+    <button id="btn-aplicar-juros" type="submit">Executar rotina diária de juros</button>
+  </form>
 
   {% for conta in contas %}
   <h2>{{ conta.descricao }} - Status:
@@ -27,6 +31,8 @@
       <th>Parcela</th>
       <th>Vencimento</th>
       <th>Valor</th>
+      <th>Valor original</th>
+      <th>Valor atualizado</th>
       <th>Status</th>
       <th>Ações</th>
     </tr>
@@ -35,6 +41,8 @@
       <td>{{ p.numero }}</td>
       <td>{{ p.vencimento }}</td>
       <td>{{ p.valor }}</td>
+      <td id="parcela-{{ conta.id }}-{{ p.numero }}-valor-original">{{ p.valor|floatformat:2 }}</td>
+      <td id="parcela-{{ conta.id }}-{{ p.numero }}-valor-atualizado">{{ p.valor_atualizado|default:p.valor|floatformat:2 }}</td>
       <td id="parcela-{{ conta.id }}-{{ p.numero }}-status">{{ p.status }}</td>
       <td>
         <a id="btn-pagar-{{ conta.id }}-{{ p.numero }}"
