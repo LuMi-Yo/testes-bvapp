@@ -69,10 +69,36 @@ class UC002AlteracaoStatusTest(BaseFunctionalTest):
 # 🟡 FLUXOS ALTERNATIVOS
 # ---------------------------------------------------------------
 # [FA1] - TENTATIVA DE ALTERAÇÃO DE CONTA CANCELADA
+    def test_fa1_conta_cancelada_nao_pode_ter_parcela_alterada(self):
+        futuras = [
+            fake.date_between(start_date="+1d", end_date="+365d") for _ in range(2)
+        ]
+        conta = conta_com_parcelas(futuras)
+        conta["status"] = "Cancelada"
+        self.seed([conta])
+        cid = conta["id"]
+        
 # 1. No passo 3 do [FP], se o sistema identificar que a conta se encontra com status "Cancelada":
+
+
+        self.browser.get(f"{self.live_server_url}/contas/")
+        self.browser.find_element(By.ID, f"btn-pagar-{cid}-1").click()
+
 # 2. O sistema bloqueia a edição.
 # 3. O sistema exibe uma mensagem informando o cancelamento da conta: "O status da conta selecionada não pode ser alterado".
+
+        self.assertEqual(
+            self.texto("popup-mensagem"),
+            "O status da conta selecionada não pode ser alterado",
+        )
+        self.assertEqual(self.browser.find_elements(By.ID, "tela-confirmacao"), [])
+
 # 4. O processo é encerrado sem salvar alterações.
+
+        self.assertEqual(self.texto(f"parcela-{cid}-1-status"), "Aberta")
+        self.assertEqual(self.texto(f"parcela-{cid}-2-status"), "Aberta")
+        self.assertEqual(self.texto(f"conta-{cid}-status"), "Cancelada")
+
 
 # [FA2] - TENTATIVA DE REVERSÃO DE PARCELA PAGA
     def test_fa2_parcela_paga_nao_pode_ser_alterada(self):

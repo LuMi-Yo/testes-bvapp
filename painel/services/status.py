@@ -48,6 +48,11 @@ class AlteracaoBloqueada(Exception):
     """Alteração não permitida. A mensagem é exibida ao tesoureiro."""
 
 def validar_alteracao(conta, parcela):
+    """Bloqueia alteraÃ§Ãµes em contas canceladas e parcelas pagas."""
+    if conta["status"] == "Cancelada":
+        raise AlteracaoBloqueada(
+            "O status da conta selecionada não pode ser alterado"
+        )
     """Regras que impedem a alteração manual (FA2/RN5)."""
     if parcela["status"] == "Paga":
         raise AlteracaoBloqueada(
