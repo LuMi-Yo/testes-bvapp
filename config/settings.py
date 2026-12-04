@@ -126,3 +126,5 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+CONTAS_JSON_PATH = BASE_DIR / "data" / "contas.json"
