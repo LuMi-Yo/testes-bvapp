@@ -44,10 +44,20 @@ def buscar_parcela(contas, conta_id, numero):
                     return conta, parcela
     raise LookupError("Parcela não encontrada")
 
+class AlteracaoBloqueada(Exception):
+    """Alteração não permitida. A mensagem é exibida ao tesoureiro."""
+
+def validar_alteracao(conta, parcela):
+    """Regras que impedem a alteração manual (FA2/RN5)."""
+    if parcela["status"] == "Paga":
+        raise AlteracaoBloqueada(
+            "O status da parcela selecionada não pode ser alterado: a parcela já está paga.")
+
 
 def alterar_status_parcela(contas, conta_id, numero, novo_status):
     """UC002: altera a parcela (RN1) e rederiva a conta (RN2)."""
     conta, parcela = buscar_parcela(contas, conta_id, numero)
+    validar_alteracao(conta, parcela)
     parcela["status"] = novo_status
     conta["status"] = derivar_status_conta(conta)
     return conta, parcela
