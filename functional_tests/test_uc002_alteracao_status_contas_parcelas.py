@@ -75,10 +75,34 @@ class UC002AlteracaoStatusTest(BaseFunctionalTest):
 # 4. O processo é encerrado sem salvar alterações.
 
 # [FA2] - TENTATIVA DE REVERSÃO DE PARCELA PAGA
+    def test_fa2_parcela_paga_nao_pode_ser_alterada(self):
+        
+        futuras = [fake.date_between(start_date="+1d", end_date="+365d")
+                    for _ in range(2)]
+        conta = conta_com_parcelas(futuras)
+        conta["parcelas"][0]["status"] = "Paga"
+        conta["parcelas"][0]["pagamento"] = fake.date_between(
+            start_date="-30d", end_date="today").isoformat()
+        conta["status"] = "Parcial"
+        self.seed([conta])
+        cid = conta["id"]
+        
 # 1. No passo 3 do [FP], se o sistema identificar que a parcela selecionada possui status "Paga":
+
+        self.browser.get(f"{self.live_server_url}/contas/")
+        self.browser.find_element(By.ID, f"btn-cancelar-parcela-{cid}-1").click()
+        
 # 2. O sistema bloqueia a edição.
 # 3. O sistema exibe uma mensagem informando que a parcela já está paga. [RN5]
 
+        self.assertEqual(self.texto("popup-mensagem"),
+                        "O status da parcela selecionada não pode ser alterado: a parcela já está paga.")
+        
+
+        self.assertEqual(self.browser.find_elements(By.ID, "tela-confirmacao"), [])
+        self.assertEqual(self.texto(f"parcela-{cid}-1-status"), "Paga")
+        self.assertEqual(self.texto(f"conta-{cid}-status"), "Parcial")
+        
 # [FA3] - CANCELAR ALTERAÇÃO DE STATUS
 # 1. No passo 3 do [FP], o tesoureiro decide cancelar a alteração e clica no botão "Cancelar".
 # 2. O sistema interrompe a operação e retorna à tela anterior sem salvar as alterações.
@@ -103,4 +127,4 @@ class UC002AlteracaoStatusTest(BaseFunctionalTest):
 # O status "Cancelada" é permanente e irreversível, disparando o fluxo alternativo [FA1] em caso de tentativa de alteração.
 
 # [RN5] - FLUXO DE PAGAMENTO DE PARCELAS:
-# Uma parcela atrasada que é paga transita diretamente para o status "Paga". Uma parcela paga não pode, sob nenhuma hipótese, retornar para o status "Aberta" ou "Atrasada". O sistema deve bloquar a ação e exibir um popup com a mensagem: "O status da parcela selecionada não pode ser alterado"
+# Uma parcela atrasada que é paga transita diretamente para o status "Paga". Uma parcela paga não pode, sob nenhuma hipótese, retornar para o status "Aberta" ou "Atrasada". O sistema deve bloquar a ação e exibir um popup com a mensagem: "O status da parcela selecionada não pode ser alterado: a parcela já está paga."
