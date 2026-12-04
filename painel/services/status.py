@@ -7,10 +7,23 @@ def parcela_esta_atrasada(parcela, hoje):
 
 
 def derivar_status_conta(conta):
-    """RN2: a conta é 'Atrasada' se ao menos uma parcela estiver 'Atrasada'."""
-    if any(p["status"] == "Atrasada" for p in conta["parcelas"]):
+    """RN2 (UC001 e UC002): status da conta derivado do status das parcelas."""
+    if conta["status"] == "Cancelada":
+        return "Cancelada"
+    if not conta["parcelas"]:
+        return conta["status"]
+
+    restantes = [p["status"] for p in conta["parcelas"]
+                if p["status"] != "Cancelada"]
+    if not restantes:
+        return "Cancelada"
+    if "Atrasada" in restantes:
         return "Atrasada"
-    return conta["status"]
+    if all(s == "Paga" for s in restantes):
+        return "Paga"
+    if "Paga" in restantes:
+        return "Parcial"
+    return "Aberta"
 
 def executar_varredura(contas, hoje=None):
     """UC001: marca parcelas vencidas e sem pagamento como 'Atrasada' (RN1)
@@ -22,3 +35,19 @@ def executar_varredura(contas, hoje=None):
                 p["status"] = "Atrasada"
         conta["status"] = derivar_status_conta(conta)
     return contas
+
+def buscar_parcela(contas, conta_id, numero):
+    for conta in contas:
+        if conta["id"] == conta_id:
+            for parcela in conta["parcelas"]:
+                if parcela["numero"] == numero:
+                    return conta, parcela
+    raise LookupError("Parcela não encontrada")
+
+
+def alterar_status_parcela(contas, conta_id, numero, novo_status):
+    """UC002: altera a parcela (RN1) e rederiva a conta (RN2)."""
+    conta, parcela = buscar_parcela(contas, conta_id, numero)
+    parcela["status"] = novo_status
+    conta["status"] = derivar_status_conta(conta)
+    return conta, parcela

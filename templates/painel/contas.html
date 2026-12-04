@@ -1,8 +1,17 @@
 <!doctype html>
 <html lang="pt-br">
-<head><meta charset="utf-8"><title>BVapp - Contas</title></head>
+
+<head>
+  <meta charset="utf-8">
+  <title>BVapp - Contas</title>
+</head>
+
 <body>
   <h1>Contas e Parcelas</h1>
+
+  {% for message in messages %}
+  <div id="popup-mensagem" role="alertdialog">{{ message }}</div>
+  {% endfor %}
 
   <form method="post" action="{% url 'painel:rotina_varredura' %}">
     {% csrf_token %}
@@ -11,18 +20,32 @@
 
   {% for conta in contas %}
   <h2>{{ conta.descricao }} - Status:
-    <span id="conta-{{ conta.id }}-status">{{ conta.status }}</span></h2>
+    <span id="conta-{{ conta.id }}-status">{{ conta.status }}</span>
+  </h2>
   <table border="1">
-    <tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Status</th></tr>
+    <tr>
+      <th>Parcela</th>
+      <th>Vencimento</th>
+      <th>Valor</th>
+      <th>Status</th>
+      <th>Ações</th>
+    </tr>
     {% for p in conta.parcelas %}
     <tr>
       <td>{{ p.numero }}</td>
       <td>{{ p.vencimento }}</td>
       <td>{{ p.valor }}</td>
       <td id="parcela-{{ conta.id }}-{{ p.numero }}-status">{{ p.status }}</td>
+      <td>
+        <a id="btn-pagar-{{ conta.id }}-{{ p.numero }}"
+          href="{% url 'painel:alterar_status' conta.id p.numero %}?novo_status=Paga">Pagar</a>
+        <a id="btn-cancelar-parcela-{{ conta.id }}-{{ p.numero }}"
+          href="{% url 'painel:alterar_status' conta.id p.numero %}?novo_status=Cancelada">Cancelar parcela</a>
+      </td>
     </tr>
     {% endfor %}
   </table>
   {% endfor %}
 </body>
+
 </html>
