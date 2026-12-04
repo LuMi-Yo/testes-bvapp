@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-br">
+<head><meta charset="utf-8"><title>BVapp - Contas</title></head>
+<body>
+  <h1>Contas e Parcelas</h1>
+
+  <form method="post" action="{% url 'painel:rotina_varredura' %}">
+    {% csrf_token %}
+    <button id="btn-executar-varredura" type="submit">Executar varredura diária</button>
+  </form>
+
+  {% for conta in contas %}
+  <h2>{{ conta.descricao }} - Status:
+    <span id="conta-{{ conta.id }}-status">{{ conta.status }}</span></h2>
+  <table border="1">
+    <tr><th>Parcela</th><th>Vencimento</th><th>Valor</th><th>Status</th></tr>
+    {% for p in conta.parcelas %}
+    <tr>
+      <td>{{ p.numero }}</td>
+      <td>{{ p.vencimento }}</td>
+      <td>{{ p.valor }}</td>
+      <td id="parcela-{{ conta.id }}-{{ p.numero }}-status">{{ p.status }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endfor %}
+</body>
+</html>
