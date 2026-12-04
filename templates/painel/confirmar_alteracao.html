@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="utf-8">
+    <title>BVapp - Confirmar alteração</title>
+</head>
+
+<body>
+    <div id="tela-confirmacao">
+        <h1>Confirmar alteração de status</h1>
+        <p>Conta: <span id="confirm-conta">{{ conta.descricao }}</span></p>
+        <p>Parcela: <span id="confirm-parcela">{{ parcela.numero }}</span></p>
+        <p>Status atual: <span id="confirm-status-atual">{{ parcela.status }}</span></p>
+        <p>Novo status: <span id="confirm-novo-status">{{ novo_status }}</span></p>
+        <p id="confirm-mensagem">Deseja confirmar a alteração?</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="novo_status" value="{{ novo_status }}">
+            <button id="btn-confirmar" type="submit">Confirmar</button>
+            <a id="btn-cancelar" href="{% url 'painel:contas' %}">Cancelar</a>
+        </form>
+    </div>
+</body>
+
+</html>
