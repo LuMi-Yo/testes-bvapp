@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
 from ..repositories import ContasRepository
+from ..services.juros import aplicar_juros_diarios
 from ..services.status import (
     AlteracaoBloqueada,
     alterar_status_parcela,
@@ -22,6 +23,14 @@ def listar_contas(request):
 def rotina_varredura(request):
     repo = ContasRepository()
     repo.salvar_todas(executar_varredura(repo.listar()))
+    return redirect("painel:contas")
+
+
+@require_POST
+def rotina_juros(request):
+    repo = ContasRepository()
+    repo.salvar_todas(aplicar_juros_diarios(repo.listar()))
+    messages.success(request, "Rotina diária de juros executada com sucesso.")
     return redirect("painel:contas")
 
 
