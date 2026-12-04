@@ -32,3 +32,57 @@ Autor: Luís Miguel Carvalho da Rocha
 
 # [RN3] EXIBIÇÃO DE VALORES:
 # O valor original e o valor atualizado são exibidos nas listagens e nos detalhes.
+
+from datetime import date, timedelta
+from selenium.webdriver.common.by import By
+from .base import BaseFunctionalTest
+
+
+class UC003JurosPorAtrasoTest(BaseFunctionalTest):
+    def test_fp_rotina_aplica_juros_simples_e_compostos_apos_carencia(self):
+        hoje = date.today()
+
+        def conta_configurada(conta_id, descricao, status, vencimento, tipo, carencia):
+            return {
+                "id": conta_id,
+                "descricao": descricao,
+                "status": status,
+                "taxa_juros": 1.0,
+                "tipo_juros": tipo,
+                "carencia_dias": carencia,
+                "parcelas": [{
+                    "numero": 1,
+                    "vencimento": vencimento.isoformat(),
+                    "valor": 100.0,
+                    "valor_atualizado": 100.0,
+                    "pagamento": None,
+                    "status": "Atrasada" if status == "Atrasada" else "Aberta",
+                }],
+            }
+
+        simples = conta_configurada(
+            301, "Conta juros simples", "Atrasada", hoje - timedelta(days=3), "simples", 2
+        )
+        composto = conta_configurada(
+            302, "Conta juros compostos", "Atrasada", hoje - timedelta(days=3), "composto", 2
+        )
+        em_carencia = conta_configurada(
+            303, "Conta em car?ncia", "Atrasada", hoje - timedelta(days=2), "simples", 2
+        )
+        futura = conta_configurada(
+            304, "Conta futura", "Aberta", hoje + timedelta(days=1), "composto", 0
+        )
+        self.seed([simples, composto, em_carencia, futura])
+
+        self.browser.get(f"{self.live_server_url}/contas/")
+        self.browser.find_element(By.ID, "btn-aplicar-juros").click()
+        self.browser.find_element(By.ID, "btn-aplicar-juros").click()
+
+        self.assertEqual(self.texto("parcela-301-1-valor-original"), "100.00")
+        self.assertEqual(self.texto("parcela-301-1-valor-atualizado"), "102.00")
+        self.assertEqual(self.texto("parcela-302-1-valor-original"), "100.00")
+        self.assertEqual(self.texto("parcela-302-1-valor-atualizado"), "102.01")
+        self.assertEqual(self.texto("parcela-303-1-valor-atualizado"), "100.00")
+        self.assertEqual(self.texto("parcela-304-1-valor-atualizado"), "100.00")
+        for conta_id in (301, 302, 303, 304):
+            self.assertEqual(self.texto(f"parcela-{conta_id}-1-valor-original"), "100.00")
