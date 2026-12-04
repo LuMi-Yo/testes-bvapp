@@ -19,6 +19,7 @@
             {% csrf_token %}
             <input type="hidden" name="novo_status" value="{{ novo_status }}">
             <button id="btn-confirmar" type="submit">Confirmar</button>
+            <a id="btn-cancelar" href="{% url 'painel:contas' %}">Cancelar</a>
         </form>
     </div>
 </body>

@@ -130,8 +130,28 @@ class UC002AlteracaoStatusTest(BaseFunctionalTest):
         self.assertEqual(self.texto(f"conta-{cid}-status"), "Parcial")
         
 # [FA3] - CANCELAR ALTERAÇÃO DE STATUS
-# 1. No passo 3 do [FP], o tesoureiro decide cancelar a alteração e clica no botão "Cancelar".
+    def test_fa3_cancelar_alteracao_retorna_sem_salvar(self):
+        futuras = [
+            fake.date_between(start_date="+1d", end_date="+365d") for _ in range(2)
+        ]
+        conta = conta_com_parcelas(futuras)
+        self.seed([conta])
+        cid = conta["id"]
+
+# 1. No passo 3 do [FP], o tesoureiro decide cancelar a alteração e clica no botão "Cancelar"
+
+        self.browser.get(f"{self.live_server_url}/contas/")
+        self.browser.find_element(By.ID, f"btn-pagar-{cid}-1").click()
+        self.assertEqual(self.texto("confirm-status-atual"), "Aberta")
+        self.assertEqual(self.texto("confirm-novo-status"), "Paga")
+        self.browser.find_element(By.ID, "btn-cancelar").click()
+            
 # 2. O sistema interrompe a operação e retorna à tela anterior sem salvar as alterações.
+
+        self.assertEqual(self.browser.find_elements(By.ID, "tela-confirmacao"), [])
+        self.assertEqual(self.texto(f"parcela-{cid}-1-status"), "Aberta")
+        self.assertEqual(self.texto(f"parcela-{cid}-2-status"), "Aberta")
+        self.assertEqual(self.texto(f"conta-{cid}-status"), "Aberta")
 
 
 # 🟣 REGRAS DE NEGÓCIO
